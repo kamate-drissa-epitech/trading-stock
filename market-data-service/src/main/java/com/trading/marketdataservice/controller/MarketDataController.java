@@ -23,8 +23,8 @@ public class MarketDataController {
      * @return
      */
     @GetMapping("/stocks")
-    public ResponseEntity<List<Stock>> getAllStocks() {
-        return ResponseEntity.ok(marketDataService.getAllStocks());
+    public ResponseEntity<List<StockPrice>> getAllStocks() {
+        return ResponseEntity.ok(marketDataService.getAllPrices());
     }
 
     /**
@@ -34,7 +34,7 @@ public class MarketDataController {
      */
     @GetMapping("/stock/{symbol}")
     public ResponseEntity<StockPrice> getStockPrice(@PathVariable String symbol) {
-        return ResponseEntity.ok(marketDataService.getStockPrice(symbol.toUpperCase()));
+        return ResponseEntity.ok(marketDataService.getPrice(symbol.toUpperCase()));
     }
 
     /**
