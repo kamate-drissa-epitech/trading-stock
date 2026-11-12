@@ -70,6 +70,14 @@ public class NotificationService {
 
     private void sendNotification(String userId, String title, String message) {
 
+        log.info("----------------------------------------");
+        log.info("Notification send");
+        log.info("TO USER: {}", userId);
+        log.info("TITLE: {}", title);
+        log.info("MESSAGE: {}", message);
+
+        log.info("----------------------------------------");
+
 
     }
 }

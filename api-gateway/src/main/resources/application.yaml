@@ -1,3 +1,67 @@
 spring:
   application:
     name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+
+        #Routes
+        - id: user-service-public
+          uri: http://locahost:8083
+          predicates:
+            - Path=/api/v1/user/register, /api/v1/user/login
+
+        # User service
+        - id: user-service
+          uri: http://locahost:8083
+          predicates:
+            - Path=/api/v1/user/**
+          filters:
+            - name: JwtAuthFilter
+
+        # Market Data service
+        - id: market-data-service
+          uri: http://locahost:8084
+          predicates:
+            - Path=/api/v1/market/**
+          filters:
+            - name: JwtAuthFilter
+
+        # Websocket
+        - id: market-websocket
+          uri: http://locahost:8084
+          predicates:
+            - Path=/ws/**
+
+
+        # Order service
+        - id: order-service
+          uri: http://locahost:8085
+          predicates:
+            - Path=/api/v1/orders/**
+          filters:
+            - name: JwtAuthFilter
+
+        # Portfolio service
+        - id: portfolio-service
+          uri: http://locahost:8086
+          predicates:
+            - Path=/api/v1/portfolio/**
+          filters:
+            - name: JwtAuthFilter
+
+
+server:
+  port: 8080
+
+jwt:
+  secret: V7mQ2xK9pL4nR8sW3cF6hJ1dT5yB0aE7
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: heath, info
+
+
