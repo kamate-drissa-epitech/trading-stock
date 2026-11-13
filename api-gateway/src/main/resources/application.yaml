@@ -56,7 +56,7 @@ server:
   port: 8080
 
 jwt:
-  secret: V7mQ2xK9pL4nR8sW3cF6hJ1dT5yB0aE7
+  secret:
 
 management:
   endpoints:

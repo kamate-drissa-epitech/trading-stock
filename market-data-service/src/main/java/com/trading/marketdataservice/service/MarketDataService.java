@@ -6,6 +6,8 @@ import com.trading.marketdataservice.repository.StockRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -24,7 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class MarketDataService {
+@Order(value = 2)
+public class MarketDataService implements CommandLineRunner {
 
     private final StockRepository stockRepository;
 
@@ -40,8 +43,8 @@ public class MarketDataService {
      * Initialize Stock prices
      * @PostConstruct - runs when context is ready
      */
-    @PostConstruct
-    public void initializeStockPrices() {
+    @Override
+    public void run(String... args) throws Exception {
         log.info("Initializing stock prices...");
 
         List<Stock> stocks = stockRepository.findByActiveTrue();
@@ -59,7 +62,7 @@ public class MarketDataService {
             stockPrice.setLow(stock.getInitialPrice());
             stockPrice.setChange(BigDecimal.ZERO);
             stockPrice.setChangePercent(BigDecimal.ZERO);
-            stockPrice.setOpen(BigDecimal.ZERO);
+            stockPrice.setOpen(BigDecimal.ONE);
             stockPrice.setVolume(0L);
             stockPrice.setTimestamp(LocalDateTime.now());
 

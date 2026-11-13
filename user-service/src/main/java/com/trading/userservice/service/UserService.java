@@ -40,7 +40,7 @@ public class UserService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.refreshExpiration}")
+    @Value("${jwt.refresh-expiration}")
     private String refreshExpiration;
 
     public AuthResponse register(RegisterRequest request) {
@@ -170,6 +170,7 @@ public class UserService {
     private  String generateRefreshToken(String userId) {
         return Jwts.builder()
                 .claim("userId", userId)
+                .subject(userId)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + refreshExpiration))
                 .signWith(getSigninKey())

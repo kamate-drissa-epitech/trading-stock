@@ -3,7 +3,7 @@ spring:
     name: order-service
 
   datasource:
-    url: jdbc:mysql://localhost:3306/trading_market_db?createDatabaseIfNotExist=true
+    url: jdbc:mysql://localhost:3306/trading_order_db?createDatabaseIfNotExist=true
     username: root
     password:
     driver-class-name: com.mysql.cj.jdbc.Driver
