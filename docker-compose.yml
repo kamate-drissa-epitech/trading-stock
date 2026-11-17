@@ -1,91 +1,97 @@
-version: '3.8'
 
 services:
 
-  # ─────────────────────────────────────────
-  # MYSQL — User, Order, Portfolio databases
-  # ─────────────────────────────────────────
+  # ==========================================
+  # MYSQL - Databases for microservices
+  # ==========================================
   mysql:
     image: mysql:8.0
-    container_name: mysql
+    container_name: trading-mysql
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-    ports:
-      - "3306:3306"
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
     volumes:
       - mysql-data:/var/lib/mysql
     networks:
       - trading-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 30s
 
-  # ─────────────────────────────────────────
-  # REDIS — Price cache + Rate limiting
-  # ─────────────────────────────────────────
+  # ==========================================
+  # REDIS - Cache and rate limiting
+  # ==========================================
   redis:
-    image: redis:latest
-    container_name: redis
-    ports:
-      - "6379:6379"
+    image: redis:7.4
+    container_name: trading-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - redis-data:/data
     networks:
       - trading-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping 2>/dev/null || redis-cli -a \"${REDIS_PASSWORD}\" ping"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # ─────────────────────────────────────────
-  # KAFKA — KRaft mode (no Zookeeper needed)
-  #
-  # KRaft = Kafka Raft
-  # → Kafka manages its own metadata internally
-  # → No separate Zookeeper service
-  # → Simpler setup, fewer containers
-  # → Production recommended from Kafka 3.3+
-  # ─────────────────────────────────────────
+  # ==========================================
+  # KAFKA - KRaft mode (no Zookeeper)
+  # ==========================================
   kafka:
     image: confluentinc/cp-kafka:7.4.0
-    container_name: kafka
-    ports:
-      - "9092:9092"
+    container_name: trading-kafka
+    restart: unless-stopped
     environment:
-      # KRaft settings
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
 
-      # Listeners
-      KAFKA_LISTENERS: PLAINTEXT://kafka:29092,CONTROLLER://kafka:9093,PLAINTEXT_HOST://0.0.0.0:9092
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
 
-      # Broker settings
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 168
 
-      # Unique cluster ID — required for KRaft
-      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
 
     networks:
       - trading-network
+
     healthcheck:
-      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:29092 --list"]
       interval: 15s
       timeout: 10s
-      retries: 5
+      retries: 10
+      start_period: 40s
 
+# ==========================================
+# PERSISTENT VOLUMES
+# ==========================================
 volumes:
   mysql-data:
+  redis-data:
+  kafka-data:
 
+# ==========================================
+# PRIVATE NETWORK
+# ==========================================
 networks:
   trading-network:
     driver: bridge

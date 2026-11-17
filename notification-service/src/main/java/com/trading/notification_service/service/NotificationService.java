@@ -15,7 +15,7 @@ public class NotificationService {
     public void consumeOrderService(@Payload Map<String, Object> payload) {
         try {
             String userId = (String) payload.get("userId");
-            String type = (String) payload.get("type");
+            String type = (String) payload.get("orderType");
             String symbol = (String) payload.get("symbol");
             Object quantity =  payload.get("quantity");
             Object price =  payload.get("price");

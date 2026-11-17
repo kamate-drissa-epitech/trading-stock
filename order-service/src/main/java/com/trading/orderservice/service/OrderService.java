@@ -29,7 +29,7 @@ public class OrderService {
     private final UserServiceClient userServiceClient;
 
     private static final String ORDER_EXECUTED_TOPIC = "order.executed";
-    private static final String ORDER_FAILED_TOPIC = "order.executed";
+    private static final String ORDER_FAILED_TOPIC = "order.failed";
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     /**
@@ -55,6 +55,7 @@ public class OrderService {
         order.setUserId(request.getUserId());
         order.setSymbol(request.getSymbol());
         order.setOrderType(request.getOrderType());
+        order.setOrderStatus(OrderStatus.EXECUTED);
         order.setPrice(currentPrice);
         order.setQuantity(request.getQuantity());
         order.setTotalAmount(totalAmount);

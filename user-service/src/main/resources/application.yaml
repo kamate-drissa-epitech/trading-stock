@@ -3,16 +3,16 @@ spring:
     name: user-service
 
   datasource:
-    url: jdbc:mysql://localhost:3306/trading_user_db?createDatabaseIfNotExist=true
+    url: jdbc:mysql://host.docker.internal:3306/trading_user_db?createDatabaseIfNotExist=true
     username: root
-    password:
+    password: #2026STOcks2026
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: kafka:29092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

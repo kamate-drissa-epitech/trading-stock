@@ -3,7 +3,6 @@ package com.trading.marketdataservice.service;
 import com.trading.marketdataservice.dto.StockPrice;
 import com.trading.marketdataservice.entity.Stock;
 import com.trading.marketdataservice.repository.StockRepository;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -22,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
-
+import tools.jackson.databind.ObjectMapper;
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -34,7 +33,7 @@ public class MarketDataService implements CommandLineRunner {
     // ConcurrentHashMap for threads safety
     private final Map<String, StockPrice> stockPrices = new ConcurrentHashMap<>();
     private final Random random = new Random();
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisTemplate<String, StockPrice> redisTemplate;
     private static final String PRICE_KEY_PREFIX = "stock:price:";
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final String PRICE_UPDATED_TOPIC = "stock.price.updated";
@@ -144,10 +143,11 @@ public class MarketDataService implements CommandLineRunner {
      * @return
      */
     public StockPrice  getPrice(String symbol) {
-        Object cached =  redisTemplate.opsForValue().get(PRICE_KEY_PREFIX + symbol);
+        StockPrice cached =  redisTemplate.opsForValue().get(PRICE_KEY_PREFIX + symbol);
 
         if (cached != null) {
-            return (StockPrice) cached;
+            log.info("Redis returned type: {}", cached.getClass().getName());
+            return cached;
         }
 
         // Fallback

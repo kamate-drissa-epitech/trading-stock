@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Map;
 
-@FeignClient(name = "market-data-service", url = "market.service.url")
+@FeignClient(name = "market-data-service", url = "${market.service.url}")
 public interface MarketDateClient {
     @GetMapping("/api/v1/market/stock/{symbol}")
     Map<String, Object> getStockPrice(@PathVariable String symbol);

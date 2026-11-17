@@ -26,6 +26,8 @@ server:
   port: 8084
 
 market:
+  service:
+    url: http://localhost:8084
   price-update-interval: 2000
 
 

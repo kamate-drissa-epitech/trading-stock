@@ -24,15 +24,17 @@ public class PortfolioEventConsumer {
         try {
             String userId = (String) payload.get("userId");
             String symbol = (String) payload.get("symbol");
-            String type = (String) payload.get("type");
+            String type = (String) payload.get("orderType");
             int quantity = Integer.parseInt( payload.get("quantity").toString());
             BigDecimal price = new BigDecimal( payload.get("price").toString());
 
             log.info("Updating portfolio user : {} : {} x {} at {}", userId, symbol, quantity, price);
 
             if ("BUY".equals(type)) {
+                log.info("Order buy executed");
                 addHolding(userId, symbol, quantity, price);
             } else if ("SELL".equals(type)) {
+                log.info("Order sell executed");
                 removeHolding(userId, symbol, quantity);
             }
 
@@ -52,8 +54,8 @@ public class PortfolioEventConsumer {
     private void addHolding(String userId, String symbol, int quantity, BigDecimal price) {
         Holding holding =  holdingRepository
                 .findByUserIdAndSymbol(userId, symbol)
-                .orElseThrow(() -> new RuntimeException("Holding not found"));
-
+                .orElse(null);
+        log.info("Adding portfolio holding : {}", holding);
         if (holding == null) {
             // First buying
             holding = new Holding();

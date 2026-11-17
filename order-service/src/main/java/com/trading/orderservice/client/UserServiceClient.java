@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.math.BigDecimal;
 import java.util.Map;
 
-@FeignClient(name = "user-service-client", url = "user.service.url")
+@FeignClient(name = "user-service-client", url = "${user.service.url}")
 public interface UserServiceClient {
 
     @PostMapping("/api/v1/users/{userId}/funds/deduct")

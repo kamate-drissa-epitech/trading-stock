@@ -31,24 +31,24 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final KafkaTemplate <String, Object> kafkaTemplate;
 
-    private static final String USER_REGISTER_TOPIC = "user.register";
-    private static final String USER_LOGIN_TOPIC = "user_login";
+    private static final String USER_REGISTER_TOPIC = "user.registered";
+    private static final String USER_LOGIN_TOPIC = "user.login";
 
     @Value("${jwt.expiration}")
-    private  String jwtExpiration;
+    private  long jwtExpiration;
 
     @Value("${jwt.secret}")
     private String secretKey;
 
     @Value("${jwt.refresh-expiration}")
-    private String refreshExpiration;
+    private long refreshExpiration;
 
     public AuthResponse register(RegisterRequest request) {
 
         log.info("Register request {}", request);
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already in use" + request.getEmail());
+            throw new RuntimeException("Email already in use " + request.getEmail());
         }
 
         User user = new User();
@@ -66,11 +66,11 @@ public class UserService {
 
         // Publish user.register event to kafka
         Map<String, Object> userRegisterEvent = new HashMap<>();
-        userRegisterEvent.put("id", savedUser.getId());
+        userRegisterEvent.put("userId", savedUser.getId());
         userRegisterEvent.put("email", savedUser.getEmail());
         userRegisterEvent.put("firstname", savedUser.getFirstName());
         userRegisterEvent.put("lastname", savedUser.getLastName());
-        userRegisterEvent.put("walletbalance", savedUser.getWalletBalance());
+        userRegisterEvent.put("walletBalance", savedUser.getWalletBalance());
 
         kafkaTemplate.send(USER_REGISTER_TOPIC, savedUser.getId(), userRegisterEvent);
 
