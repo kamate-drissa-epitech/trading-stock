@@ -4,7 +4,7 @@ spring:
 
   datasource:
     url: jdbc:mysql://localhost:3306/trading_portfolio_db?createDatabaseIfNotExist=true
-    username: root
+    username:
     password:
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:

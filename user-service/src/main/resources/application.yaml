@@ -4,8 +4,8 @@ spring:
 
   datasource:
     url: jdbc:mysql://host.docker.internal:3306/trading_user_db?createDatabaseIfNotExist=true
-    username: root
-    password: #2026STOcks2026
+    username:
+    password:
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
